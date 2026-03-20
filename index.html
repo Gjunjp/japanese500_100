@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100頁實用日語互動學習卡 - Mac 橫式版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #d1d5db;
+        }
+
+        /* ---------------------------------
+           MacBook 外觀設計 
+        --------------------------------- */
+        .macbook-frame {
+            width: 100%;
+            max-width: 1400px;
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(to bottom, #d5d6d8 0%, #b8babb 100%);
+            border-radius: 36px;
+            padding: 16px 16px 24px 16px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .macbook-screen-border {
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            border-radius: 20px;
+            padding: 8px;
+            position: relative;
+        }
+
+        .macbook-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #F5F5F7;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ---------------------------------
+           字體大小與不換行排版設定 (全面縮小防跑版)
+        --------------------------------- */
+        .sentence-text {
+            font-size: clamp(14pt, 1.5vw, 20pt);
+            line-height: 1.6;
+            white-space: nowrap;
+        }
+
+        /* 單字主標題：強制不換行並依螢幕微調大小 */
+        .main-jp-text {
+            font-size: clamp(18pt, 2vw, 28pt);
+            font-weight: 900;
+            color: #1f2937;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .main-jp-text ruby, .sentence-text ruby, .prompt-text ruby {
+            ruby-position: over;
+        }
+        .main-jp-text rt {
+            font-size: 11pt;
+            color: #ef4444;
+            font-weight: 700;
+            transform: translateY(-4px);
+        }
+
+        .sentence-text rt, .prompt-text rt {
+            font-size: 9pt;
+            color: #ef4444;
+            font-weight: 700;
+            transform: translateY(-2px);
+        }
+
+        .zh-translation-text {
+            font-size: clamp(14pt, 1.5vw, 18pt);
+            color: #6b7280;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .page-enter {
+            animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .no-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .no-scrollbar:hover::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 md:p-8">
+
+    <div class="macbook-frame relative">
+        <div class="macbook-screen-border">
+            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-40 h-6 bg-black rounded-b-xl flex justify-center items-center z-20">
+                <div class="w-3 h-3 rounded-full bg-[#111] border border-gray-700 shadow-inner flex items-center justify-center">
+                    <div class="w-1 h-1 rounded-full bg-blue-900/50"></div>
+                </div>
+            </div>
+
+            <div class="macbook-screen page-enter" id="app-window">
+                <div class="h-12 bg-[#e5e5ea]/80 backdrop-blur-md flex items-center px-4 border-b border-gray-300 shrink-0">
+                    <div class="flex space-x-2 w-20">
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#FF5F56] border border-[#E0443E]"></div>
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]"></div>
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-[#1AAB29]"></div>
+                    </div>
+                    <div class="flex-1 text-center font-bold text-gray-700 text-sm tracking-widest">
+                        <i class="fa-solid fa-graduation-cap mr-2"></i> 實用日語互動學習卡 - 100頁情境變化版
+                    </div>
+                    <div class="w-20 text-right">
+                        <span id="page-indicator" class="text-xs font-bold text-gray-500 bg-gray-200 px-3 py-1 rounded-full">1 / 100</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-row overflow-hidden bg-[#F5F5F7]">
+                    
+                    <div class="w-[40%] bg-white border-r border-gray-200 p-8 flex flex-col items-center justify-center relative shadow-sm z-10 shrink-0">
+                        <span id="category-badge" class="px-5 py-2 bg-indigo-100 text-indigo-700 rounded-full text-lg font-bold tracking-wider mb-8 shadow-sm whitespace-nowrap">
+                            類別標籤
+                        </span>
+                        
+                        <div class="w-full flex justify-center items-center overflow-x-auto no-scrollbar mb-6 px-4 pb-2">
+                            <div id="jp-text" class="main-jp-text"></div>
+                        </div>
+                        
+                        <div class="w-full flex justify-center overflow-x-auto no-scrollbar px-4 pb-2">
+                            <p id="zh-text" class="zh-translation-text text-center"></p>
+                        </div>
+                    </div>
+
+                    <div class="w-[60%] p-8 flex flex-col overflow-y-auto no-scrollbar relative">
+                        <div class="flex-1 flex flex-col justify-center space-y-6">
+                            
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition">
+                                <div class="absolute top-0 left-0 w-3 h-full bg-blue-400"></div>
+                                <div class="mb-4">
+                                    <span class="bg-blue-50 text-blue-700 text-sm font-bold px-3 py-1.5 rounded-lg inline-flex items-center">
+                                        <i class="fa-solid fa-house mr-2"></i>生活實用
+                                    </span>
+                                </div>
+                                <div class="space-y-4 pl-2 overflow-x-auto no-scrollbar pb-3">
+                                    <p id="ex-life-jp" class="sentence-text font-bold text-gray-800 tracking-wide"></p>
+                                    <p id="ex-life-zh" class="sentence-text text-gray-500 font-medium"></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition">
+                                <div class="absolute top-0 left-0 w-3 h-full bg-emerald-400"></div>
+                                <div class="mb-4">
+                                    <span class="bg-emerald-50 text-emerald-700 text-sm font-bold px-3 py-1.5 rounded-lg inline-flex items-center">
+                                        <i class="fa-solid fa-plane-departure mr-2"></i>觀光旅遊
+                                    </span>
+                                </div>
+                                <div class="space-y-4 pl-2 overflow-x-auto no-scrollbar pb-3">
+                                    <p id="ex-tour-jp" class="sentence-text font-bold text-gray-800 tracking-wide"></p>
+                                    <p id="ex-tour-zh" class="sentence-text text-gray-500 font-medium"></p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-8 bg-white rounded-3xl p-6 shadow-md border border-gray-200 shrink-0">
+                            <h3 class="text-gray-800 font-bold mb-4 flex items-center text-xl">
+                                <i class="fa-solid fa-comment-dots text-indigo-500 mr-2 text-2xl"></i> 情境對答練習
+                            </h3>
+                            
+                            <div class="bg-gray-50 border-l-4 border-indigo-400 p-4 mb-6 rounded-r-2xl overflow-x-auto no-scrollbar">
+                                <p id="exercise-prompt" class="prompt-text text-gray-700 font-bold text-[1.2rem] leading-relaxed tracking-wide whitespace-nowrap"></p>
+                            </div>
+                            
+                            <div class="flex space-x-4">
+                                <input type="text" id="exercise-input" placeholder="請根據提示翻譯出完整日文..." class="flex-1 border-2 border-gray-200 rounded-2xl px-6 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition text-xl bg-white font-medium">
+                                <button onclick="checkAnswer()" class="bg-gray-800 hover:bg-black text-white font-bold py-4 px-10 rounded-2xl shadow-lg transition active:scale-95 text-xl whitespace-nowrap">
+                                    送出對答
+                                </button>
+                                <button onclick="showHint()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-4 px-6 rounded-2xl transition text-xl" title="看解答提示">
+                                    <i class="fa-regular fa-lightbulb"></i>
+                                </button>
+                            </div>
+                            <div id="feedback-msg" class="mt-4 font-bold h-8 text-xl hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-20 bg-white border-t border-gray-200 px-8 flex justify-between items-center shrink-0">
+                    <button onclick="prevPage()" id="btn-prev" class="px-8 py-4 rounded-2xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center text-xl">
+                        <i class="fa-solid fa-arrow-left mr-3"></i> 上一張
+                    </button>
+                    
+                    <div class="flex-1 mx-12 h-3 bg-gray-100 rounded-full overflow-hidden shadow-inner">
+                        <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300 rounded-full"></div>
+                    </div>
+
+                    <button onclick="nextPage()" id="btn-next" class="px-8 py-4 rounded-2xl font-bold text-white bg-indigo-600 shadow-md hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center text-xl">
+                        下一張 <i class="fa-solid fa-arrow-right ml-3"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-48 h-3 bg-[#a0a2a4] rounded-t-xl shadow-inner"></div>
+    </div>
+
+    <script>
+        // 100頁完整資料庫 - 情境答案變化與全漢字注音版
+        const lessons = [
+            { id:1, c:'基本表達', j:'お<ruby>名前<rt>なまえ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか', p:'お名前は何ですか', z:'你叫什麼名字？', 
+              lJ:'<ruby>新<rt>あたら</rt></ruby>しい<ruby>同僚<rt>どうりょう</rt></ruby>のお<ruby>名前<rt>なまえ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか。', lZ:'新同事叫什麼名字？', 
+              tJ:'ガイドさんのお<ruby>名前<rt>なまえ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか。', tZ:'導遊叫什麼名字？', 
+              eQ:'A：はじめまして。<br><span class="text-[0.95rem] text-gray-500 font-medium">(初次見面。)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，請問您叫什麼名字？)</span>', eA:'すみません、お名前は何ですか？' },
+            { id:2, c:'基本表達', j:'どう<ruby>書<rt>か</rt></ruby>きますか', p:'どう書きますか', z:'這個怎麼寫？', 
+              lJ:'この<ruby>漢字<rt>かんじ</rt></ruby>はどう<ruby>書<rt>か</rt></ruby>きますか。', lZ:'這個漢字怎麼寫？', 
+              tJ:'ホテルの<ruby>住所<rt>じゅうしょ</rt></ruby>はどう<ruby>書<rt>か</rt></ruby>きますか。', tZ:'飯店的地址怎麼寫？', 
+              eQ:'A：<ruby>私<rt>わたし</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>は「<ruby>竈門<rt>かまど</rt></ruby>」です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我的名字是「竈門」。)</span><br>B：<span class="text-indigo-600 font-bold">(那個漢字怎麼寫？)</span>', eA:'その漢字はどう書きますか？' },
+            { id:3, c:'基本表達', j:'どこから<ruby>来<rt>き</rt></ruby>ましたか', p:'どこから来ましたか', z:'你從哪裡來？', 
+              lJ:'<ruby>新入生<rt>しんにゅうせい</rt></ruby>はどこから<ruby>来<rt>き</rt></ruby>ましたか。', lZ:'新生是從哪裡來的？', 
+              tJ:'お客さんはどこから<ruby>来<rt>き</rt></ruby>ましたか。', tZ:'客人您是從哪裡來的？', 
+              eQ:'A：<ruby>日本語<rt>にほんご</rt></ruby>が<ruby>上手<rt>じょうず</rt></ruby>ですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(你日文真好呢。)</span><br>B：<span class="text-indigo-600 font-bold">(謝謝，你從哪裡來？)</span>', eA:'ありがとう、どこから来ましたか？' },
+            { id:4, c:'基本表達', j:'<ruby>台湾<rt>たいわん</rt></ruby>から<ruby>来<rt>き</rt></ruby>ました', p:'台湾から来ました', z:'我從台灣來', 
+              lJ:'<ruby>私<rt>わたし</rt></ruby>は<ruby>台湾<rt>たいわん</rt></ruby>から<ruby>来<rt>き</rt></ruby>ました。', lZ:'我是從台灣來的。', 
+              tJ:'<ruby>旅行<rt>りょこう</rt></ruby>で<ruby>台湾<rt>たいわん</rt></ruby>から<ruby>来<rt>き</rt></ruby>ました。', tZ:'我來旅行，從台灣來的。', 
+              eQ:'A：ご<ruby>出身<rt>しゅっしん</rt></ruby>はどちらですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(請問您哪裡人？)</span><br>B：<span class="text-indigo-600 font-bold">(我是從台灣來的。)</span>', eA:'私は台湾から来ました。' },
+            { id:5, c:'基本表達', j:'いつ<ruby>来<rt>き</rt></ruby>ましたか', p:'いつ来ましたか', z:'你什麼時候來的？', 
+              lJ:'<ruby>日本<rt>にほん</rt></ruby>へいつ<ruby>来<rt>き</rt></ruby>ましたか。', lZ:'你什麼時候來日本的？', 
+              tJ:'ホテルへいつ<ruby>来<rt>き</rt></ruby>ましたか。', tZ:'你什麼時候來到飯店的？', 
+              eQ:'A：<ruby>今回<rt>こんかい</rt></ruby>で３<ruby>回目<rt>かいめ</rt></ruby>です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(這次是第三次來了。)</span><br>B：<span class="text-indigo-600 font-bold">(這次是什麼時候來的？)</span>', eA:'今回はいつ来ましたか？' },
+            { id:6, c:'基本表達', j:'これは<ruby>何<rt>なん</rt></ruby>ですか', p:'これは何ですか', z:'這是什麼？', 
+              lJ:'机の上のこれは<ruby>何<rt>なん</rt></ruby>ですか。', lZ:'桌上的這是什麼？', 
+              tJ:'このお<ruby>土産<rt>みやげ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか。', tZ:'這個伴手禮是什麼？', 
+              eQ:'A：お<ruby>土産<rt>みやげ</rt></ruby>を<ruby>買<rt>か</rt></ruby>ってきました。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我買了伴手禮來喔。)</span><br>B：<span class="text-indigo-600 font-bold">(箱子裡的這是什麼？)</span>', eA:'箱の中のこれは何ですか？' },
+            { id:7, c:'基本表達', j:'あれは<ruby>何<rt>なん</rt></ruby>ですか', p:'あれは何ですか', z:'那是什麼？(遠)', 
+              lJ:'あそこにあるあれは<ruby>何<rt>なん</rt></ruby>ですか。', lZ:'那邊的那個是什麼？', 
+              tJ:'遠くに見えるあれは<ruby>何<rt>なん</rt></ruby>ですか。', tZ:'遠處看到的那個是什麼？', 
+              eQ:'A：あそこを<ruby>見<rt>み</rt></ruby>てください。<br><span class="text-[0.95rem] text-gray-500 font-medium">(請看那邊。)</span><br>B：<span class="text-indigo-600 font-bold">(遠處看到的那個是什麼？)</span>', eA:'遠くに見えるあれは何ですか？' },
+            { id:8, c:'基本表達', j:'それは<ruby>何<rt>なん</rt></ruby>ですか', p:'それは何ですか', z:'那是什麼？(近對方)', 
+              lJ:'あなたが持っているそれは<ruby>何<rt>なん</rt></ruby>ですか。', lZ:'你拿著的那個是什麼？', 
+              tJ:'その手にあるそれは<ruby>何<rt>なん</rt></ruby>ですか。', tZ:'你手裡的那個是什麼？', 
+              eQ:'A：<ruby>最近<rt>さいきん</rt></ruby>、これをよく<ruby>飲<rt>の</rt></ruby>んでいます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(最近我常喝這個。)</span><br>B：<span class="text-indigo-600 font-bold">(拿在手上的那是甚麼？)</span>', eA:'手に持っているそれは何ですか？' },
+            { id:9, c:'基本表達', j:'<ruby>美味<rt>おい</rt></ruby>しいです', p:'美味しいです', z:'很好吃', 
+              lJ:'お<ruby>母<rt>かあ</rt></ruby>さんの<ruby>料理<rt>りょうり</rt></ruby>は<ruby>美味<rt>おい</rt></ruby>しいです。', lZ:'媽媽的料理很好吃。', 
+              tJ:'このお<ruby>寿司<rt>すし</rt></ruby>はとても<ruby>美味<rt>おい</rt></ruby>しいです。', tZ:'這個壽司非常好吃。', 
+              eQ:'A：このケーキ、どうですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(這個蛋糕覺得如何？)</span><br>B：<span class="text-indigo-600 font-bold">(這個蛋糕非常美味。)</span>', eA:'このケーキはとても美味しいです。' },
+            { id:10, c:'基本表達', j:'<ruby>安<rt>やす</rt></ruby>いです', p:'安いです', z:'好便宜', 
+              lJ:'スーパーの野菜は<ruby>安<rt>やす</rt></ruby>いです。', lZ:'超市的蔬菜好便宜。', 
+              tJ:'免税だから<ruby>安<rt>やす</rt></ruby>いです。', tZ:'因為免稅所以好便宜。', 
+              eQ:'A：これ、<ruby>全部<rt>ぜんぶ</rt></ruby>で100<ruby>円<rt>えん</rt></ruby>でした。<br><span class="text-[0.95rem] text-gray-500 font-medium">(這個全部才100日圓喔。)</span><br>B：<span class="text-indigo-600 font-bold">(超市的蔬菜好便宜。)</span>', eA:'スーパーの野菜は安いです。' },
+            { id:11, c:'基本表達', j:'いいですね', p:'いいですね', z:'真不錯呢', 
+              lJ:'そのアイデア、いいですね。', lZ:'那個點子真不錯呢。', 
+              tJ:'<ruby>温泉<rt>おんせん</rt></ruby>旅行ですか、いいですね。', tZ:'溫泉旅行嗎，真不錯呢。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>は<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>に<ruby>行<rt>い</rt></ruby>きませんか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天要不要去看電影？)</span><br>B：<span class="text-indigo-600 font-bold">(那個點子，真不錯呢。)</span>', eA:'そのアイデア、いいですね。' },
+            { id:12, c:'基本表達', j:'ちょっと<ruby>待<rt>ま</rt></ruby>ってください', p:'ちょっと待ってください', z:'請等一下', 
+              lJ:'<ruby>準備<rt>じゅんび</rt></ruby>しますから、ちょっと<ruby>待<rt>ま</rt></ruby>ってください。', lZ:'我要準備一下，請等一下。', 
+              tJ:'財布を探すので、ちょっと<ruby>待<rt>ま</rt></ruby>ってください。', tZ:'我在找錢包，請等一下。', 
+              eQ:'A：<ruby>準備<rt>じゅんび</rt></ruby>をするので...<br><span class="text-[0.95rem] text-gray-500 font-medium">(因為我要準備一下...)</span><br>B：<span class="text-indigo-600 font-bold">(請在這裡稍等一下。)</span>', eA:'ここでちょっと待ってください。' },
+            { id:13, c:'基本表達', j:'ありがとう', p:'ありがとう', z:'謝謝 (輕鬆)', 
+              lJ:'手伝ってくれてありがとう。', lZ:'謝謝你幫忙。', 
+              tJ:'道案内ありがとう。', tZ:'謝謝你指路。', 
+              eQ:'A：いつも<ruby>手伝<rt>てつだ</rt></ruby>ってくれて...<br><span class="text-[0.95rem] text-gray-500 font-medium">(謝謝你總是幫忙...)</span><br>B：<span class="text-indigo-600 font-bold">(一直以來真的很謝謝。)</span>', eA:'いつも本当にありがとう。' },
+            { id:14, c:'基本表達', j:'いいですか', p:'いいですか', z:'可以嗎？', 
+              lJ:'ここに座ってもいいですか。', lZ:'我可以坐這裡嗎？', 
+              tJ:'写真を撮ってもいいですか。', tZ:'我可以拍照嗎？', 
+              eQ:'A：<ruby>疲<rt>つか</rt></ruby>れましたね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(好累了呢。)</span><br>B：<span class="text-indigo-600 font-bold">(我可以坐這裡嗎？)</span>', eA:'ここに座ってもいいですか？' },
+            { id:15, c:'情感感受', j:'とても<ruby>嬉<rt>うれ</rt></ruby>しいです', p:'とても嬉しいです', z:'非常開心', 
+              lJ:'合格してとても<ruby>嬉<rt>うれ</rt></ruby>しいです。', lZ:'考上了非常開心。', 
+              tJ:'日本に来られてとても<ruby>嬉<rt>うれ</rt></ruby>しいです。', tZ:'能來日本非常開心。', 
+              eQ:'A：<ruby>試験<rt>しけん</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>はどうでしたか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(考試結果怎麼樣了？)</span><br>B：<span class="text-indigo-600 font-bold">(考及格了非常開心。)</span>', eA:'合格してとても嬉しいです。' },
+            { id:16, c:'情感感受', j:'すごいです', p:'すごいです', z:'好厲害', 
+              lJ:'あなたの日本語はすごいです。', lZ:'你的日文好厲害。', 
+              tJ:'富士山の景色はすごいです。', tZ:'富士山的風景好厲害。', 
+              eQ:'A：N1に<ruby>合格<rt>ごうかく</rt></ruby>しました。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我考過N1了。)</span><br>B：<span class="text-indigo-600 font-bold">(你的日文好厲害。)</span>', eA:'あなたの日本語はすごいです。' },
+            { id:17, c:'情感感受', j:'<ruby>素晴<rt>すば</rt></ruby>らしいです', p:'素晴らしいです', z:'太棒了/精彩', 
+              lJ:'そのスピーチは<ruby>素晴<rt>すば</rt></ruby>らしいです。', lZ:'那場演講太精彩了。', 
+              tJ:'お寺の建築は<ruby>素晴<rt>すば</rt></ruby>らしいです。', tZ:'寺廟的建築太棒了。', 
+              eQ:'A：ここからの<ruby>眺<rt>なが</rt></ruby>めはどうですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(從這裡看風景如何？)</span><br>B：<span class="text-indigo-600 font-bold">(今天的景色太棒了。)</span>', eA:'今日の景色は素晴らしいです。' },
+            { id:18, c:'情感感受', j:'<ruby>楽<rt>たの</rt></ruby>しいです', p:'楽しいです', z:'好有趣/好玩', 
+              lJ:'友達と遊ぶのは<ruby>楽<rt>たの</rt></ruby>しいです。', lZ:'和朋友玩很有趣。', 
+              tJ:'ディズニーランドは<ruby>楽<rt>たの</rt></ruby>しいです。', tZ:'迪士尼樂園好好玩。', 
+              eQ:'A：<ruby>旅行<rt>りょこう</rt></ruby>はどうでしたか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(旅行過得如何？)</span><br>B：<span class="text-indigo-600 font-bold">(和朋友旅行好有趣。)</span>', eA:'友達との旅行は楽しいです。' },
+            { id:19, c:'情感感受', j:'<ruby>美味<rt>おい</rt></ruby>しかったです', p:'美味しかったです', z:'真好吃(過去)', 
+              lJ:'昨日の夕食は<ruby>美味<rt>おい</rt></ruby>しかったです。', lZ:'昨天的晚餐很好吃。', 
+              tJ:'あのラーメンは<ruby>美味<rt>おい</rt></ruby>しかったです。', tZ:'那個拉麵真好吃。', 
+              eQ:'A：<ruby>昨夜<rt>さくや</rt></ruby>の<ruby>食事<rt>しょくじ</rt></ruby>はどうでしたか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(昨晚的飯吃得如何？)</span><br>B：<span class="text-indigo-600 font-bold">(昨天的拉麵真好吃。)</span>', eA:'昨日のラーメンは美味しかったです。' },
+            { id:20, c:'情感感受', j:'<ruby>可愛<rt>かわい</rt></ruby>いです', p:'可愛いです', z:'好可愛', 
+              lJ:'この猫はとても<ruby>可愛<rt>かわい</rt></ruby>いです。', lZ:'這隻貓好可愛。', 
+              tJ:'そのぬいぐるみ、<ruby>可愛<rt>かわい</rt></ruby>いです。', tZ:'那個布偶好可愛。', 
+              eQ:'A：この<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>見<rt>み</rt></ruby>てください。<br><span class="text-[0.95rem] text-gray-500 font-medium">(請看這張照片。)</span><br>B：<span class="text-indigo-600 font-bold">(那隻貓，非常可愛呢。)</span>', eA:'その猫、すごく可愛いです。' },
+            { id:21, c:'情感感受', j:'かっこいいです', p:'かっこいいです', z:'好帥氣', 
+              lJ:'あの俳優はかっこいいです。', lZ:'那個男演員好帥。', 
+              tJ:'日本の新幹線はかっこいいです。', tZ:'日本的新幹線好帥氣。', 
+              eQ:'A：あの<ruby>人<rt>ひと</rt></ruby>を<ruby>知<rt>し</rt></ruby>っていますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(你認識那個人嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(那個演員非常帥氣。)</span>', eA:'あの俳優はとてもかっこいいです。' },
+            { id:22, c:'情感感受', j:'<ruby>簡単<rt>かんたん</rt></ruby>です', p:'簡単です', z:'很簡單', 
+              lJ:'このテストは<ruby>簡単<rt>かんたん</rt></ruby>です。', lZ:'這個考試很簡單。', 
+              tJ:'地下鉄の乗り方は<ruby>簡単<rt>かんたん</rt></ruby>です。', tZ:'搭地鐵的方法很簡單。', 
+              eQ:'A：<ruby>今日<rt>きょう</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>はどうですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(今天的題目覺得如何？)</span><br>B：<span class="text-indigo-600 font-bold">(今天的考試很簡單。)</span>', eA:'今日のテストは簡単です。' },
+            { id:23, c:'天氣日常', j:'いい<ruby>天気<rt>てんき</rt></ruby>ですね', p:'いい天気ですね', z:'天氣真好呢', 
+              lJ:'今日はいい<ruby>天気<rt>てんき</rt></ruby>ですね、散歩しましょう。', lZ:'今天天氣真好，去散步吧。', 
+              tJ:'いい<ruby>天気<rt>てんき</rt></ruby>ですね、写真日和です。', tZ:'天氣真好，適合拍照。', 
+              eQ:'A：<ruby>空<rt>そら</rt></ruby>が<ruby>青<rt>あお</rt></ruby>いですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(天空真藍呢。)</span><br>B：<span class="text-indigo-600 font-bold">(今天天氣真的很好呢。)</span>', eA:'今日は本当にいい天気ですね。' },
+            { id:24, c:'天氣日常', j:'すごい<ruby>雨<rt>あめ</rt></ruby>です', p:'すごい雨です', z:'雨下得好大', 
+              lJ:'外はすごい<ruby>雨<rt>あめ</rt></ruby>です、出られません。', lZ:'外面雨好大，出不去。', 
+              tJ:'すごい<ruby>雨<rt>あめ</rt></ruby>ですね、ホテルで休みます。', tZ:'雨好大呢，在飯店休息吧。', 
+              eQ:'A：<ruby>傘<rt>かさ</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(你有帶傘嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(外面雨下得好大，請小心。)</span>', eA:'外はすごい雨ですから、気をつけて。' },
+            { id:25, c:'天氣日常', j:'どうしたんですか', p:'どうしたんですか', z:'怎麼了嗎？', 
+              lJ:'顔色が悪いですが、どうしたんですか。', lZ:'臉色不好，怎麼了嗎？', 
+              tJ:'荷物を落として、どうしたんですか。', tZ:'行李掉了，發生什麼事了嗎？', 
+              eQ:'A：うう...お<ruby>腹<rt>なか</rt></ruby>が...<br><span class="text-[0.95rem] text-gray-500 font-medium">(嗚嗚...肚子...)</span><br>B：<span class="text-indigo-600 font-bold">(臉色很差，怎麼了嗎？)</span>', eA:'顔色が悪いですが、どうしたんですか？' },
+            { id:26, c:'天氣日常', j:'どうしましたか', p:'どうしましたか', z:'發生什麼事了？', 
+              lJ:'泣いているの？どうしましたか。', lZ:'在哭嗎？發生什麼事了？', 
+              tJ:'迷子ですか？どうしましたか。', tZ:'迷路了嗎？發生什麼事了？', 
+              eQ:'A：ぐすん...<br><span class="text-[0.95rem] text-gray-500 font-medium">(抽泣聲...)</span><br>B：<span class="text-indigo-600 font-bold">(在哭嗎？發生什麼事了？)</span>', eA:'泣いているの？どうしましたか？' },
+            { id:27, c:'天氣日常', j:'<ruby>楽<rt>たの</rt></ruby>しみです', p:'楽しみです', z:'好期待', 
+              lJ:'明日のパーティーが<ruby>楽<rt>たの</rt></ruby>しみです。', lZ:'好期待明天的派對。', 
+              tJ:'日本旅行がとても<ruby>楽<rt>たの</rt></ruby>しみです。', tZ:'非常期待日本旅行。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>は<ruby>遊園地<rt>ゆうえんち</rt></ruby>ですね！<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天要去遊樂園了呢！)</span><br>B：<span class="text-indigo-600 font-bold">(明天的派對，非常期待。)</span>', eA:'明日のパーティー、とても楽しみです。' },
+            { id:28, c:'天氣日常', j:'おめでとうございます', p:'おめでとうございます', z:'恭喜', 
+              lJ:'ご結婚、おめでとうございます。', lZ:'恭喜結婚。', 
+              tJ:'旅行の当選、おめでとうございます。', tZ:'恭喜抽中旅行。', 
+              eQ:'A：<ruby>来月<rt>らいげつ</rt></ruby>、<ruby>結婚<rt>けっこん</rt></ruby>します。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我下個月要結婚了。)</span><br>B：<span class="text-indigo-600 font-bold">(恭喜結婚。)</span>', eA:'ご結婚、本当におめでとうございます。' },
+            { id:29, c:'天氣日常', j:'お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>でした', p:'お疲れ様でした', z:'辛苦了', 
+              lJ:'今日の仕事は終わり、お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>でした。', lZ:'今天工作結束，辛苦了。', 
+              tJ:'長いツアー、お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>でした。', tZ:'長途旅行，辛苦了。', 
+              eQ:'A：これで<ruby>今日<rt>きょう</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>は<ruby>終<rt>お</rt></ruby>わりです。<br><span class="text-[0.95rem] text-gray-500 font-medium">(今天的作業到此結束。)</span><br>B：<span class="text-indigo-600 font-bold">(今天的工作結束了，辛苦了。)</span>', eA:'今日の仕事は終わり、お疲れ様でした。' },
+            { id:30, c:'天氣日常', j:'やった', p:'やった', z:'太棒了/成功了', 
+              lJ:'テストに合格した！やった！', lZ:'考試及格了！太棒了！', 
+              tJ:'限定グッズが買えた！やった！', tZ:'買到限量商品了！太棒了！', 
+              eQ:'A：<ruby>合格<rt>ごうかく</rt></ruby>の<ruby>発表<rt>はっぴょう</rt></ruby>がありましたよ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(放榜囉。)</span><br>B：<span class="text-indigo-600 font-bold">(終於考過了！太棒了！)</span>', eA:'ついに合格した！やった！' },
+            { id:31, c:'意向疑問', j:'どうしてですか', p:'どうしてですか', z:'為什麼？', 
+              lJ:'会議が中止？どうしてですか。', lZ:'會議取消？為什麼？', 
+              tJ:'電車が止まった？どうしてですか。', tZ:'電車停駛？為什麼？', 
+              eQ:'A：<ruby>本日<rt>ほんじつ</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>はなくなりました。<br><span class="text-[0.95rem] text-gray-500 font-medium">(今天的會議取消了。)</span><br>B：<span class="text-indigo-600 font-bold">(會議取消了？為什麼？)</span>', eA:'会議が中止ですか？どうしてですか？' },
+            { id:32, c:'意向疑問', j:'<ruby>行<rt>い</rt></ruby>きたいです', p:'行きたいです', z:'想去', 
+              lJ:'来年はハワイに<ruby>行<rt>い</rt></ruby>きたいです。', lZ:'明年想去夏威夷。', 
+              tJ:'京都のお寺に<ruby>行<rt>い</rt></ruby>きたいです。', tZ:'想去京都的寺廟。', 
+              eQ:'A：<ruby>休<rt>やす</rt></ruby>みの<ruby>日<rt>ひ</rt></ruby>は<ruby>何<rt>なに</rt></ruby>をしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(休假時要做什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(週末想去海邊。)</span>', eA:'週末は海へ行きたいです。' },
+            { id:33, c:'意向疑問', j:'<ruby>帰<rt>かえ</rt></ruby>りたくないです', p:'帰りたくないです', z:'不想回去', 
+              lJ:'まだ仕事が終わらない、<ruby>帰<rt>かえ</rt></ruby>りたくないです。', lZ:'工作還沒完，不想回去。', 
+              tJ:'旅行が楽しくて、国へ<ruby>帰<rt>かえ</rt></ruby>りたくないです。', tZ:'旅行太好玩，不想回國了。', 
+              eQ:'A：そろそろ<ruby>時間<rt>じかん</rt></ruby>ですよ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(差不多到時間了喔。)</span><br>B：<span class="text-indigo-600 font-bold">(太好玩了，還不想回去。)</span>', eA:'楽しくて、まだ帰りたくないです。' },
+            { id:34, c:'意向疑問', j:'<ruby>食<rt>た</rt></ruby>べたいです', p:'食べたいです', z:'想吃', 
+              lJ:'今日は焼肉が<ruby>食<rt>た</rt></ruby>べたいです。', lZ:'今天想吃燒肉。', 
+              tJ:'本場のすき焼きが<ruby>食<rt>た</rt></ruby>べたいです。', tZ:'想吃道地的壽喜燒。', 
+              eQ:'A：<ruby>昼<rt>ひる</rt></ruby>ごはんはどうしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(午餐怎麼辦？)</span><br>B：<span class="text-indigo-600 font-bold">(肚子餓了。我想吃拉麵。)</span>', eA:'お腹が空きました。ラーメンが食べたいです。' },
+            { id:35, c:'意向疑問', j:'<ruby>見<rt>み</rt></ruby>たいです', p:'見たいです', z:'想看', 
+              lJ:'新しい映画を<ruby>見<rt>み</rt></ruby>たいです。', lZ:'想看新的電影。', 
+              tJ:'東京タワーを<ruby>見<rt>み</rt></ruby>たいです。', tZ:'想看東京鐵塔。', 
+              eQ:'A：<ruby>今晩<rt>こんばん</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby>はありますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(今晚有計畫嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(想在電影院看新電影。)</span>', eA:'映画館で新しい映画を見たいです。' },
+            { id:36, c:'意向疑問', j:'<ruby>買<rt>か</rt></ruby>いたいです', p:'買いたいです', z:'想買', 
+              lJ:'新しいスマホを<ruby>買<rt>か</rt></ruby>いたいです。', lZ:'想買新手機。', 
+              tJ:'和菓子を<ruby>買<rt>か</rt></ruby>いたいです。', tZ:'想買和菓子。', 
+              eQ:'A：デパートで<ruby>何<rt>なに</rt></ruby>をしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(在百貨公司要做什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(想買伴手禮給家人。)</span>', eA:'家族にお土産を買いたいです。' },
+            { id:37, c:'意向疑問', j:'したいです', p:'したいです', z:'想做', 
+              lJ:'週末はゆっくり休みたい、寝ることをしたいです。', lZ:'週末想好好休息，想睡覺。', 
+              tJ:'着物を着て散歩したいです。', tZ:'想穿著和服散步。', 
+              eQ:'A：<ruby>日本<rt>にほん</rt></ruby>で<ruby>何<rt>なに</rt></ruby>をしたいですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(在日本想做什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(我想讀日文。)</span>', eA:'日本語の勉強をしたいです。' },
+            { id:38, c:'意向疑問', j:'あります', p:'あります', z:'有(事物)', 
+              lJ:'質問があります。', lZ:'我有問題。', 
+              tJ:'予約があります。', tZ:'我有預約。', 
+              eQ:'A：<ruby>何<rt>なに</rt></ruby>か<ruby>分<rt>わ</rt></ruby>からないことはありますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(有什麼不懂的地方嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，我有一個問題。)</span>', eA:'すみません、一つ質問があります。' },
+            { id:39, c:'意向疑問', j:'います', p:'います', z:'有(人/動物)', 
+              lJ:'部屋に犬がいます。', lZ:'房間裡有狗。', 
+              tJ:'あそこにガイドさんがいます。', tZ:'那邊有導遊。', 
+              eQ:'A：ニャー...<br><span class="text-[0.95rem] text-gray-500 font-medium">(喵...)</span><br>B：<span class="text-indigo-600 font-bold">(那邊的房間裡有貓。)</span>', eA:'あそこの部屋に猫がいます。' },
+            { id:40, c:'意向疑問', j:'できます', p:'できます', z:'可以/會', 
+              lJ:'日本語が少しできます。', lZ:'我會一點日文。', 
+              tJ:'カードで支払いができます。', tZ:'可以用信用卡付款。', 
+              eQ:'A：<ruby>日本語<rt>にほんご</rt></ruby>は<ruby>話<rt>はな</rt></ruby>せますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(你會說日文嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(我會一點日文。)</span>', eA:'私は日本語が少しできます。' },
+            { id:41, c:'意向疑問', j:'できません', p:'できません', z:'不行/不會', 
+              lJ:'今日は残業できません。', lZ:'今天無法加班。', 
+              tJ:'ここでは写真撮影はできません。', tZ:'這裡不能拍照。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>も<ruby>残業<rt>ざんぎょう</rt></ruby>できますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天也能加班嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，明天不能加班。)</span>', eA:'すみません、明日は残業できません。' },
+            { id:42, c:'意向疑問', j:'いらないです', p:'いらないです', z:'不需要', 
+              lJ:'レシートはいらないです。', lZ:'不需要收據。', 
+              tJ:'袋はいらないです。', tZ:'不需要袋子。', 
+              eQ:'A：レジ<ruby>袋<rt>ぶくろ</rt></ruby>はご利用ですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(請問需要塑膠袋嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(因為有環保袋，所以不需要袋子。)</span>', eA:'エコバッグがあるので、袋はいらないです。' },
+            { id:43, c:'真假喜好', j:'<ruby>冗談<rt>じょうだん</rt></ruby>です', p:'冗談です', z:'開玩笑的', 
+              lJ:'怒らないで、<ruby>冗談<rt>じょうだん</rt></ruby>ですよ。', lZ:'別生氣，開玩笑的啦。', 
+              tJ:'日本語ペラペラ？<ruby>冗談<rt>じょうだん</rt></ruby>です。', tZ:'日文很流利？開玩笑的啦。', 
+              eQ:'A：えっ、ひどい！<br><span class="text-[0.95rem] text-gray-500 font-medium">(咦，好過分！)</span><br>B：<span class="text-indigo-600 font-bold">(別生氣，只是開玩笑的喔。)</span>', eA:'怒らないで、ただの冗談ですよ。' },
+            { id:44, c:'真假喜好', j:'<ruby>本当<rt>ほんとう</rt></ruby>ですか', p:'本当ですか', z:'真的嗎？', 
+              lJ:'宝くじに当たった？<ruby>本当<rt>ほんとう</rt></ruby>ですか。', lZ:'中彩券了？真的嗎？', 
+              tJ:'雪が降る？<ruby>本当<rt>ほんとう</rt></ruby>ですか。', tZ:'會下雪？真的嗎？', 
+              eQ:'A：<ruby>彼<rt>かれ</rt></ruby>、<ruby>会社<rt>かいしゃ</rt></ruby>を<ruby>辞<rt>や</rt></ruby>めるらしいよ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(聽說他要辭職了喔。)</span><br>B：<span class="text-indigo-600 font-bold">(咦，那是真的嗎？)</span>', eA:'ええっ、それは本当ですか？' },
+            { id:45, c:'真假喜好', j:'<ruby>手伝<rt>てつだ</rt></ruby>ってください', p:'手伝ってください', z:'請幫幫我', 
+              lJ:'荷物が重いので、<ruby>手伝<rt>てつだ</rt></ruby>ってください。', lZ:'行李很重，請幫幫我。', 
+              tJ:'写真を撮りたいので、<ruby>手伝<rt>てつだ</rt></ruby>ってください。', tZ:'我想拍照，請幫幫我。', 
+              eQ:'A：<ruby>何<rt>なに</rt></ruby>かお<ruby>探<rt>さが</rt></ruby>しですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(您在找什麼嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(行李很重，請幫幫我。)</span>', eA:'荷物が重いので、手伝ってください。' },
+            { id:46, c:'真假喜好', j:'<ruby>初<rt>はじ</rt></ruby>めてです', p:'初めてです', z:'第一次', 
+              lJ:'納豆を食べるのは<ruby>初<rt>はじ</rt></ruby>めてです。', lZ:'我是第一次吃納豆。', 
+              tJ:'日本に来るのは<ruby>初<rt>はじ</rt></ruby>めてです。', tZ:'我是第一次來日本。', 
+              eQ:'A：お<ruby>刺身<rt>さしみ</rt></ruby>は<ruby>食<rt>た</rt></ruby>べたことありますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(你吃過生魚片嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(我是第一次吃生魚片。)</span>', eA:'刺身を食べるのは初めてです。' },
+            { id:47, c:'真假喜好', j:'<ruby>2回目<rt>にかいめ</rt></ruby>です', p:'2回目です', z:'第二次', 
+              lJ:'この映画を見るのは<ruby>2回目<rt>にかいめ</rt></ruby>です。', lZ:'這部電影是第二次看。', 
+              tJ:'東京に来るのは<ruby>2回目<rt>にかいめ</rt></ruby>です。', tZ:'來東京是第二次。', 
+              eQ:'A：<ruby>日本<rt>にほん</rt></ruby>はよく<ruby>来<rt>き</rt></ruby>ますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(你常來日本嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(來日本這是第二次。)</span>', eA:'日本に来るのはこれで2回目です。' },
+            { id:48, c:'時間交通', j:'<ruby>何日<rt>なんにち</rt></ruby>いますか', p:'何日いますか', z:'會待幾天？', 
+              lJ:'実家に<ruby>何日<rt>なんにち</rt></ruby>いますか。', lZ:'要在老家待幾天？', 
+              tJ:'日本に<ruby>何日<rt>なんにち</rt></ruby>いますか。', tZ:'要在日本待幾天？', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>から<ruby>旅行<rt>りょこう</rt></ruby>ですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天開始要去旅行了呢。)</span><br>B：<span class="text-indigo-600 font-bold">(這次的旅行，會待幾天？)</span>', eA:'今回の旅行は、何日いますか？' },
+            { id:49, c:'時間交通', j:'<ruby>1週間<rt>いっしゅうかん</rt></ruby>です', p:'1週間です', z:'一個禮拜', 
+              lJ:'出張は<ruby>1週間<rt>いっしゅうかん</rt></ruby>です。', lZ:'出差是一個禮拜。', 
+              tJ:'旅行の予定は<ruby>1週間<rt>いっしゅうかん</rt></ruby>です。', tZ:'旅行預計是一個禮拜。', 
+              eQ:'A：<ruby>東京<rt>とうきょう</rt></ruby>にはどのくらいいますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(在東京會待多久？)</span><br>B：<span class="text-indigo-600 font-bold">(會在東京待一個禮拜。)</span>', eA:'東京に1週間います。' },
+            { id:50, c:'時間交通', j:'<ruby>10日<rt>とおか</rt></ruby>です', p:'10日です', z:'十天', 
+              lJ:'休みは<ruby>10日<rt>とおか</rt></ruby>です。', lZ:'休假是十天。', 
+              tJ:'日本滞在は<ruby>10日<rt>とおか</rt></ruby>です。', tZ:'待在日本十天。', 
+              eQ:'A：<ruby>旅行<rt>りょこう</rt></ruby>は<ruby>長<rt>なが</rt></ruby>いですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(旅行時間長嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(停留日本總共是十天。)</span>', eA:'日本滞在は全部で10日です。' },
+            { id:51, c:'時間交通', j:'この<ruby>電車<rt>でんしゃ</rt></ruby>はどこへ<ruby>行<rt>い</rt></ruby>きますか', p:'この電車はどこへ行きますか', z:'這班電車開往哪裡？', 
+              lJ:'間違えたかも、この<ruby>電車<rt>でんしゃ</rt></ruby>はどこへ<ruby>行<rt>い</rt></ruby>きますか。', lZ:'好像搭錯了，這班電車開往哪？', 
+              tJ:'すみません、この<ruby>電車<rt>でんしゃ</rt></ruby>はどこへ<ruby>行<rt>い</rt></ruby>きますか。', tZ:'請問這班電車開往哪裡？', 
+              eQ:'A：<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>来<rt>き</rt></ruby>ましたよ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(電車來了喔。)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，這班電車開往哪裡？)</span>', eA:'すみません、この電車はどこへ行きますか？' },
+            { id:52, c:'時間交通', j:'<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>まで<ruby>行<rt>い</rt></ruby>きますか', p:'東京駅まで行きますか', z:'有到東京車站嗎？', 
+              lJ:'このバス、<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>まで<ruby>行<rt>い</rt></ruby>きますか。', lZ:'這班公車有到東京車站嗎？', 
+              tJ:'この新幹線は<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>まで<ruby>行<rt>い</rt></ruby>きますか。', tZ:'這班新幹線有到東京車站嗎？', 
+              eQ:'A：ご<ruby>乗車<rt>じょうしゃ</rt></ruby>ありがとうございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(感謝您的搭乘。)</span><br>B：<span class="text-indigo-600 font-bold">(這班新幹線有到東京車站嗎？)</span>', eA:'この新幹線は東京駅まで行きますか？' },
+            { id:53, c:'時間交通', j:'<ruby>何時<rt>なんじ</rt></ruby>に<ruby>着<rt>つ</rt></ruby>きますか', p:'何時に着きますか', z:'幾點會到？', 
+              lJ:'家には<ruby>何時<rt>なんじ</rt></ruby>に<ruby>着<rt>つ</rt></ruby>きますか。', lZ:'幾點會到家？', 
+              tJ:'京都には<ruby>何時<rt>なんじ</rt></ruby>に<ruby>着<rt>つ</rt></ruby>きますか。', tZ:'幾點會到京都？', 
+              eQ:'A：もうすぐ<ruby>出発<rt>しゅっぱつ</rt></ruby>します。<br><span class="text-[0.95rem] text-gray-500 font-medium">(馬上就要出發了。)</span><br>B：<span class="text-indigo-600 font-bold">(幾點會到京都？)</span>', eA:'京都には何時に着きますか？' },
+            { id:54, c:'時間交通', j:'<ruby>何時<rt>なんじ</rt></ruby>に<ruby>出発<rt>しゅっぱつ</rt></ruby>しますか', p:'何時に出発しますか', z:'幾點出發？', 
+              lJ:'明日の朝、<ruby>何時<rt>なんじ</rt></ruby>に<ruby>出発<rt>しゅっぱつ</rt></ruby>しますか。', lZ:'明天早上幾點出發？', 
+              tJ:'ツアーバスは<ruby>何時<rt>なんじ</rt></ruby>に<ruby>出発<rt>しゅっぱつ</rt></ruby>しますか。', tZ:'導覽巴士幾點出發？', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>はバスツアーですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天是巴士旅行呢。)</span><br>B：<span class="text-indigo-600 font-bold">(明天的公車幾點出發？)</span>', eA:'明日のバスは何時に出発しますか？' },
+            { id:55, c:'時間交通', j:'<ruby>切符<rt>きっぷ</rt></ruby>はどこで<ruby>買<rt>か</rt></ruby>えますか', p:'切符はどこで買えますか', z:'車票在哪裡買？', 
+              lJ:'定期券の<ruby>切符<rt>きっぷ</rt></ruby>はどこで<ruby>買<rt>か</rt></ruby>えますか。', lZ:'定期車票在哪裡買？', 
+              tJ:'新幹線の<ruby>切符<rt>きっぷ</rt></ruby>はどこで<ruby>買<rt>か</rt></ruby>えますか。', tZ:'新幹線車票在哪裡買？', 
+              eQ:'A：<ruby>新幹線<rt>しんかんせん</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ります。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我們要搭新幹線。)</span><br>B：<span class="text-indigo-600 font-bold">(新幹線的車票在哪裡買？)</span>', eA:'新幹線の切符はどこで買えますか？' },
+            { id:56, c:'時間交通', j:'<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>までください', p:'東京駅までください', z:'請給我到東京車站的票', 
+              lJ:'大人一枚、<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>までください。', lZ:'大人一張，請給我到東京車站的票。', 
+              tJ:'指定席で<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>までください。', tZ:'我要對號座到東京車站。', 
+              eQ:'A：どちらまでですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(請問您要搭到哪裡？)</span><br>B：<span class="text-indigo-600 font-bold">(大人兩張，請給我到東京車站的票。)</span>', eA:'大人二枚、東京駅までください。' },
+            { id:57, c:'時間交通', j:'<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に<ruby>行<rt>い</rt></ruby>きたいです', p:'買い物に行きたいです', z:'想去買東西', 
+              lJ:'週末はスーパーへ<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に<ruby>行<rt>い</rt></ruby>きたいです。', lZ:'週末想去超市買東西。', 
+              tJ:'アウトレットへ<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に<ruby>行<rt>い</rt></ruby>きたいです。', tZ:'想去Outlet買東西。', 
+              eQ:'A：<ruby>午後<rt>ごご</rt></ruby>は<ruby>何<rt>なに</rt></ruby>をしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(下午要做什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(下午想去百貨公司買東西。)</span>', eA:'午後はデパートへ買い物に行きたいです。' },
+            { id:58, c:'時間交通', j:'このバスは<ruby>駅<rt>えき</rt></ruby>に<ruby>行<rt>い</rt></ruby>きますか', p:'このバスは駅に行きますか', z:'這班公車有到車站嗎？', 
+              lJ:'すみません、このバスは<ruby>駅<rt>えき</rt></ruby>に<ruby>行<rt>い</rt></ruby>きますか。', lZ:'請問這班公車有到車站嗎？', 
+              tJ:'運転手さん、このバスは<ruby>駅<rt>えき</rt></ruby>に<ruby>行<rt>い</rt></ruby>きますか。', tZ:'司機先生，這班公車有到車站嗎？', 
+              eQ:'A：ご<ruby>乗車<rt>じょうしゃ</rt></ruby>ありがとうございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(感謝您的搭乘。)</span><br>B：<span class="text-indigo-600 font-bold">(司機先生，這班公車有到車站嗎？)</span>', eA:'運転手さん、このバスは駅に行きますか？' },
+            { id:59, c:'時間交通', j:'バス<ruby>乗<rt>の</rt></ruby>り<ruby>場<rt>ば</rt></ruby>はどこですか', p:'バス乗り場はどこですか', z:'公車站牌在哪裡？', 
+              lJ:'駅前のバス<ruby>乗<rt>の</rt></ruby>り<ruby>場<rt>ば</rt></ruby>はどこですか。', lZ:'站前的公車站牌在哪？', 
+              tJ:'空港行きバス<ruby>乗<rt>の</rt></ruby>り<ruby>場<rt>ば</rt></ruby>はどこですか。', tZ:'往機場的公車站在哪？', 
+              eQ:'A：<ruby>案内所<rt>あんないしょ</rt></ruby>でございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(這裡是服務處。)</span><br>B：<span class="text-indigo-600 font-bold">(往機場的公車站牌在哪裡？)</span>', eA:'空港行きのバス乗り場はどこですか？' },
+            { id:60, c:'時間交通', j:'どこで<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>えですか', p:'どこで乗り換えですか', z:'要在哪裡換車？', 
+              lJ:'新宿に行くには、どこで<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>えですか。', lZ:'要去新宿要在哪裡換車？', 
+              tJ:'空港まで、どこで<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>えですか。', tZ:'到機場要在哪裡換車？', 
+              eQ:'A：<ruby>新宿<rt>しんじゅく</rt></ruby>までは<ruby>直通<rt>ちょくつう</rt></ruby>ではありません。<br><span class="text-[0.95rem] text-gray-500 font-medium">(到新宿沒有直達喔。)</span><br>B：<span class="text-indigo-600 font-bold">(要去新宿的話，要在哪裡換車？)</span>', eA:'新宿に行くには、どこで乗り換えですか？' },
+            { id:61, c:'基本動詞', j:'<ruby>行<rt>い</rt></ruby>きます', p:'行きます', z:'去', 
+              lJ:'<ruby>週末<rt>しゅうまつ</rt></ruby>、スーパーへ<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。', lZ:'週末去超市買東西。', 
+              tJ:'<ruby>明日<rt>あした</rt></ruby>、<ruby>浅草<rt>あさくさ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。', tZ:'明天要去淺草。', 
+              eQ:'A：<ruby>週末<rt>しゅうまつ</rt></ruby>はどうしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(週末要幹嘛？)</span><br>B：<span class="text-indigo-600 font-bold">(週末要和朋友去海邊。)</span>', eA:'週末は友達と海へ行きます。' },
+            { id:62, c:'基本動詞', j:'<ruby>帰<rt>かえ</rt></ruby>ります', p:'帰ります', z:'回去', 
+              lJ:'<ruby>今日<rt>きょう</rt></ruby>は<ruby>早<rt>はや</rt></ruby>く<ruby>家<rt>いえ</rt></ruby>に<ruby>帰<rt>かえ</rt></ruby>ります。', lZ:'今天會早點回家。', 
+              tJ:'これからホテルに<ruby>帰<rt>かえ</rt></ruby>ります。', tZ:'現在要回飯店了。', 
+              eQ:'A：もう<ruby>遅<rt>おそ</rt></ruby>いですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(時間不早了呢。)</span><br>B：<span class="text-indigo-600 font-bold">(已經晚了，差不多要回去了。)</span>', eA:'もう遅いので、そろそろ帰ります。' },
+            { id:63, c:'基本動詞', j:'<ruby>食<rt>た</rt></ruby>べます', p:'食べます', z:'吃', 
+              lJ:'<ruby>朝<rt>あさ</rt></ruby>ごはんはパンを<ruby>食<rt>た</rt></ruby>べます。', lZ:'早餐吃麵包。', 
+              tJ:'<ruby>有名<rt>ゆうめい</rt></ruby>なラーメンを<ruby>食<rt>た</rt></ruby>べます。', tZ:'去吃有名的拉麵。', 
+              eQ:'A：<ruby>朝<rt>あさ</rt></ruby>ごはんは<ruby>何<rt>なに</rt></ruby>ですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(早餐吃什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(早餐總是吃麵包。)</span>', eA:'朝ごはんはいつもパンを食べます。' },
+            { id:64, c:'基本動詞', j:'<ruby>飲<rt>の</rt></ruby>みます', p:'飲みます', z:'喝', 
+              lJ:'<ruby>毎朝<rt>まいあさ</rt></ruby>コーヒーを<ruby>飲<rt>の</rt></ruby>みます。', lZ:'每天早上喝咖啡。', 
+              tJ:'<ruby>生<rt>なま</rt></ruby>ビールを<ruby>飲<rt>の</rt></ruby>みます。', tZ:'我要喝生啤酒。', 
+              eQ:'A：<ruby>毎朝<rt>まいあさ</rt></ruby>の<ruby>習慣<rt>しゅうかん</rt></ruby>は？<br><span class="text-[0.95rem] text-gray-500 font-medium">(每天早上的習慣是？)</span><br>B：<span class="text-indigo-600 font-bold">(每天早上喝熱咖啡。)</span>', eA:'毎朝、温かいコーヒーを飲みます。' },
+            { id:65, c:'基本動詞', j:'<ruby>見<rt>み</rt></ruby>ます', p:'見ます', z:'看', 
+              lJ:'<ruby>家<rt>いえ</rt></ruby>でネットフリックスを<ruby>見<rt>み</rt></ruby>ます。', lZ:'在家看 Netflix。', 
+              tJ:'きれいな<ruby>夜景<rt>やけい</rt></ruby>を<ruby>見<rt>み</rt></ruby>ます。', tZ:'去看美麗的夜景。', 
+              eQ:'A：<ruby>夜<rt>よる</rt></ruby>は<ruby>何<rt>なに</rt></ruby>をしますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(晚上都在做什麼？)</span><br>B：<span class="text-indigo-600 font-bold">(晚上在家看電視。)</span>', eA:'夜は家でテレビを見ます。' },
+            { id:66, c:'基本動詞', j:'<ruby>買<rt>か</rt></ruby>います', p:'買います', z:'買', 
+              lJ:'コンビニで<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>を<ruby>買<rt>か</rt></ruby>います。', lZ:'在便利商店買牛奶。', 
+              tJ:'<ruby>家族<rt>かぞく</rt></ruby>にお<ruby>土産<rt>みやげ</rt></ruby>を<ruby>買<rt>か</rt></ruby>います。', tZ:'買伴手禮給家人。', 
+              eQ:'A：コンビニで<ruby>何<rt>なに</rt></ruby>か<ruby>欲<rt>ほ</rt></ruby>しいですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(在便利商店想要買什麼嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(在便利商店買水和便當。)</span>', eA:'コンビニで水とお弁当を買います。' },
+            { id:67, c:'基本動詞', j:'します', p:'します', z:'做 / 進行', 
+              lJ:'<ruby>週末<rt>しゅうまつ</rt></ruby>は<ruby>部屋<rt>へや</rt></ruby>の<ruby>掃除<rt>そうじ</rt></ruby>をします。', lZ:'週末會打掃房間。', 
+              tJ:'デパートで<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>をします。', tZ:'在百貨公司購物。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby>は？<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天的計畫是？)</span><br>B：<span class="text-indigo-600 font-bold">(明天要打掃房間。)</span>', eA:'明日は部屋の掃除をします。' },
+            { id:68, c:'基本動詞', j:'いります', p:'いります', z:'需要', 
+              lJ:'<ruby>領収書<rt>りょうしゅうしょ</rt></ruby>がいります。', lZ:'我需要收據 (統編)。', 
+              tJ:'レジ<ruby>袋<rt>ぶくろ</rt></ruby>がいります。', tZ:'我需要塑膠袋。', 
+              eQ:'A：お<ruby>会計<rt>かいけい</rt></ruby>は1000<ruby>円<rt>えん</rt></ruby>です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(結帳是1000日圓。)</span><br>B：<span class="text-indigo-600 font-bold">(我需要收據。麻煩了。)</span>', eA:'領収書がいります。お願いします。' },
+            { id:69, c:'基礎表達', j:'<ruby>分<rt>わ</rt></ruby>かりました', p:'分かりました', z:'我知道了', 
+              lJ:'はい、<ruby>分<rt>わ</rt></ruby>かりました。すぐやります。', lZ:'好的，我知道了，馬上做。', 
+              tJ:'<ruby>道<rt>みち</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かりました。ありがとう。', tZ:'我知道路怎麼走了，謝謝。', 
+              eQ:'A：この<ruby>仕事<rt>しごと</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>い。<br><span class="text-[0.95rem] text-gray-500 font-medium">(麻煩處理這份工作。)</span><br>B：<span class="text-indigo-600 font-bold">(好的，我知道了。馬上做。)</span>', eA:'はい、分かりました。すぐやります。' },
+            { id:70, c:'基礎表達', j:'<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です', p:'大丈夫です', z:'沒關係 / 沒問題', 
+              lJ:'<ruby>風邪<rt>かぜ</rt></ruby>はもう<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。', lZ:'感冒已經沒事了。', 
+              tJ:'<ruby>袋<rt>ふくろ</rt></ruby>は<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。', tZ:'不用袋子沒關係。', 
+              eQ:'A：<ruby>痛<rt>いた</rt></ruby>いですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(會痛嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(已經不痛了，沒問題的。)</span>', eA:'もう痛くないです、大丈夫です。' },
+            { id:71, c:'基礎表達', j:'もう<ruby>一度<rt>いちど</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします', p:'もう一度お願いします', z:'請再說一次', 
+              lJ:'すみません、もう<ruby>一度<rt>いちど</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。', lZ:'不好意思，麻煩再說一次。', 
+              tJ:'<ruby>写真<rt>しゃしん</rt></ruby>、もう<ruby>一度<rt>いちど</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。', tZ:'拍照麻煩再幫我拍一張。', 
+              eQ:'A：ぺらぺらぺら...<br><span class="text-[0.95rem] text-gray-500 font-medium">(講超快)</span><br>B：<span class="text-indigo-600 font-bold">(太快了聽不清楚，請再說一次。)</span>', eA:'早くて聞こえません、もう一度お願いします。' },
+            { id:72, c:'情感表達', j:'<ruby>嬉<rt>うれ</rt></ruby>しいです', p:'嬉しいです', z:'好開心', 
+              lJ:'プレゼント、とても<ruby>嬉<rt>うれ</rt></ruby>しいです。', lZ:'收到禮物非常開心。', 
+              tJ:'<ruby>富士山<rt>ふじさん</rt></ruby>が<ruby>見<rt>み</rt></ruby>えて<ruby>嬉<rt>うれ</rt></ruby>しいです。', tZ:'能看到富士山真是太開心了。', 
+              eQ:'A：お<ruby>誕生日<rt>たんじょうび</rt></ruby>おめでとう！<br><span class="text-[0.95rem] text-gray-500 font-medium">(生日快樂！)</span><br>B：<span class="text-indigo-600 font-bold">(收到禮物，非常開心。)</span>', eA:'プレゼントをもらって、とても嬉しいです。' },
+            { id:73, c:'情感表達', j:'<ruby>残念<rt>ざんねん</rt></ruby>です', p:'残念です', z:'好可惜', 
+              lJ:'パーティーに<ruby>行<rt>い</rt></ruby>けなくて<ruby>残念<rt>ざんねん</rt></ruby>です。', lZ:'不能去派對覺得好可惜。', 
+              tJ:'<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>って<ruby>残念<rt>ざんねん</rt></ruby>です。', tZ:'下雨了真可惜。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>は<ruby>会<rt>あ</rt></ruby>えません。<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天沒辦法見面了。)</span><br>B：<span class="text-indigo-600 font-bold">(沒辦法見面，真的很可惜。)</span>', eA:'会えなくて、本当に残念です。' },
+            { id:74, c:'情感表達', j:'<ruby>難<rt>むずか</rt></ruby>しいです', p:'難しいです', z:'好困難', 
+              lJ:'<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>文法<rt>ぶんぽう</rt></ruby>は<ruby>難<rt>むずか</rt></ruby>しいです。', lZ:'日文文法好困難。', 
+              tJ:'<ruby>券売機<rt>けんばいき</rt></ruby>の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>が<ruby>難<rt>むずか</rt></ruby>しいです。', tZ:'售票機的使用方法好難。', 
+              eQ:'A：<ruby>日本語<rt>にほんご</rt></ruby>はどうですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(日文學得怎麼樣？)</span><br>B：<span class="text-indigo-600 font-bold">(漢字的寫法好困難。)</span>', eA:'漢字の書き方は難しいです。' },
+            { id:75, c:'日常關心', j:'<ruby>気<rt>き</rt></ruby>をつけて', p:'気をつけて', z:'請小心', 
+              lJ:'<ruby>車<rt>くるま</rt></ruby>に<ruby>気<rt>き</rt></ruby>をつけてください。', lZ:'請小心車子。', 
+              tJ:'スリに<ruby>気<rt>き</rt></ruby>をつけてください。', tZ:'請小心扒手。', 
+              eQ:'A：じゃあ、<ruby>帰<rt>かえ</rt></ruby>ります。<br><span class="text-[0.95rem] text-gray-500 font-medium">(那我先回去了喔。)</span><br>B：<span class="text-indigo-600 font-bold">(很暗喔，回去請小心。)</span>', eA:'暗いから、気をつけて帰ってね。' },
+            { id:76, c:'日常關心', j:'<ruby>頑張<rt>がんば</rt></ruby>ってください', p:'頑張ってください', z:'請加油', 
+              lJ:'<ruby>明日<rt>あした</rt></ruby>のテスト、<ruby>頑張<rt>がんば</rt></ruby>ってください。', lZ:'明天的考試請加油。', 
+              tJ:'<ruby>山登<rt>やまのぼ</rt></ruby>り、<ruby>頑張<rt>がんば</rt></ruby>ってください。', tZ:'爬山請加油。', 
+              eQ:'A：<ruby>明日<rt>あした</rt></ruby>は<ruby>面接<rt>めんせつ</rt></ruby>です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(明天要面試。)</span><br>B：<span class="text-indigo-600 font-bold">(明天的面試，請加油。)</span>', eA:'明日の面接、頑張ってください。' },
+            { id:77, c:'疑問表達', j:'<ruby>何<rt>なん</rt></ruby>ですか', p:'何ですか', z:'什麼？ / 這是什麼？', 
+              lJ:'そのカバンは<ruby>何<rt>なん</rt></ruby>ですか。', lZ:'那個包包是什麼？', 
+              tJ:'この<ruby>料理<rt>りょうり</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか。', tZ:'這道料理是什麼？', 
+              eQ:'A：サプライズです！<br><span class="text-[0.95rem] text-gray-500 font-medium">(這是驚喜！)</span><br>B：<span class="text-indigo-600 font-bold">(這個箱子裡面是什麼？)</span>', eA:'この箱の中身は何ですか？' },
+            { id:78, c:'疑問表達', j:'どこですか', p:'どこですか', z:'在哪裡？', 
+              lJ:'スマホはどこですか。', lZ:'手機在哪裡？', 
+              tJ:'トイレはどこですか。', tZ:'廁所在哪裡？', 
+              eQ:'A：いらっしゃいませ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(歡迎光臨。)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，廁所在哪裡？)</span>', eA:'すみません、トイレはどこですか？' },
+            { id:79, c:'疑問表達', j:'いつですか', p:'いつですか', z:'什麼時候？', 
+              lJ:'<ruby>次<rt>つぎ</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>はいつですか。', lZ:'下次開會是什麼時候？', 
+              tJ:'バスの<ruby>出発<rt>しゅっぱつ</rt></ruby>はいつですか。', tZ:'公車什麼時候出發？', 
+              eQ:'A：スケジュールを<ruby>確認<rt>かくにん</rt></ruby>しましょう。<br><span class="text-[0.95rem] text-gray-500 font-medium">(我們來確認行程吧。)</span><br>B：<span class="text-indigo-600 font-bold">(下次會議是什麼時候？)</span>', eA:'次の会議はいつですか？' },
+            { id:80, c:'交通問路', j:'<ruby>駅<rt>えき</rt></ruby>はどこですか', p:'駅はどこですか', z:'車站在哪裡？', 
+              lJ:'<ruby>一番<rt>いちばん</rt></ruby><ruby>近<rt>ちか</rt></ruby>い<ruby>駅<rt>えき</rt></ruby>はどこですか。', lZ:'最近的車站在哪裡？', 
+              tJ:'<ruby>東京<rt>とうきょう</rt></ruby><ruby>駅<rt>えき</rt></ruby>はどこですか。', tZ:'東京車站在哪裡？', 
+              eQ:'A：お<ruby>探<rt>さが</rt></ruby>しですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(您在找路嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(最近的地鐵車站在哪裡？)</span>', eA:'一番近い地下鉄の駅はどこですか？' },
+            { id:81, c:'交通問路', j:'まっすぐ<ruby>行<rt>い</rt></ruby>ってください', p:'まっすぐ行ってください', z:'請直走', 
+              lJ:'この<ruby>道<rt>みち</rt></ruby>をまっすぐ<ruby>行<rt>い</rt></ruby>ってください。', lZ:'請沿著這條路直走。', 
+              tJ:'<ruby>信号<rt>しんごう</rt></ruby>までまっすぐ<ruby>行<rt>い</rt></ruby>ってください。', tZ:'請直走到紅綠燈。', 
+              eQ:'A：この<ruby>後<rt>あと</rt></ruby>、どう<ruby>行<rt>い</rt></ruby>きますか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(等一下要怎麼走？)</span><br>B：<span class="text-indigo-600 font-bold">(請直走過那個十字路口。)</span>', eA:'その交差点をまっすぐ行ってください。' },
+            { id:82, c:'交通問路', j:'<ruby>右<rt>みぎ</rt></ruby>に<ruby>曲<rt>ま</rt></ruby>がってください', p:'右に曲がってください', z:'請右轉', 
+              lJ:'<ruby>角<rt>かど</rt></ruby>を<ruby>右<rt>みぎ</rt></ruby>に<ruby>曲<rt>ま</rt></ruby>がってください。', lZ:'請在轉角右轉。', 
+              tJ:'コンビニを<ruby>右<rt>みぎ</rt></ruby>に<ruby>曲<rt>ま</rt></ruby>がってください。', tZ:'請在便利商店右轉。', 
+              eQ:'A：<ruby>運転手<rt>うんてんしゅ</rt></ruby>です。<ruby>道<rt>みち</rt></ruby>の<ruby>案内<rt>あんない</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。<br><span class="text-[0.95rem] text-gray-500 font-medium">(司機：麻煩幫我指路。)</span><br>B：<span class="text-indigo-600 font-bold">(請在下一個轉角右轉。)</span>', eA:'次の角を右に曲がってください。' },
+            { id:83, c:'交通問路', j:'ここで<ruby>降<rt>お</rt></ruby>ります', p:'ここで降ります', z:'我要在這裡下車', 
+              lJ:'<ruby>次<rt>つぎ</rt></ruby>の<ruby>駅<rt>えき</rt></ruby>で<ruby>降<rt>お</rt></ruby>ります。', lZ:'我要在下一站下車。', 
+              tJ:'すみません、ここで<ruby>降<rt>お</rt></ruby>ります。', tZ:'不好意思，我要在這裡下車。', 
+              eQ:'A：<ruby>次<rt>つぎ</rt></ruby>の<ruby>駅<rt>えき</rt></ruby>ですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(是下一站對吧。)</span><br>B：<span class="text-indigo-600 font-bold">(不好意思，我要在下一站下車。)</span>', eA:'すみません、次の駅で降ります。' },
+            { id:84, c:'交通問路', j:'タクシーを<ruby>呼<rt>よ</rt></ruby>んでください', p:'タクシーを呼んでください', z:'請幫我叫車', 
+              lJ:'<ruby>雨<rt>あめ</rt></ruby>なのでタクシーを<ruby>呼<rt>よ</rt></ruby>んでください。', lZ:'因為下雨，請幫我叫計程車。', 
+              tJ:'<ruby>空港<rt>くうこう</rt></ruby>までタクシーを<ruby>呼<rt>よ</rt></ruby>んでください。', tZ:'請幫我叫一台到機場的計程車。', 
+              eQ:'A：フロントでございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(您好，這裡是櫃台。)</span><br>B：<span class="text-indigo-600 font-bold">(請幫我叫計程車到飯店。)</span>', eA:'ホテルまでタクシーを呼んでください。' },
+            { id:85, c:'購物消費', j:'いくらですか', p:'いくらですか', z:'多少錢？', 
+              lJ:'<ruby>全部<rt>ぜんぶ</rt></ruby>でいくらですか。', lZ:'總共多少錢？', 
+              tJ:'このお<ruby>土産<rt>みやげ</rt></ruby>はいくらですか。', tZ:'這個伴手禮多少錢？', 
+              eQ:'A：こちらの商品ですね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(是這項商品對吧。)</span><br>B：<span class="text-indigo-600 font-bold">(這兩個，總共多少錢？)</span>', eA:'この二つで、全部でいくらですか？' },
+            { id:86, c:'購物消費', j:'<ruby>高<rt>たか</rt></ruby>いですね', p:'高いですね', z:'有點貴呢', 
+              lJ:'<ruby>最近<rt>さいきん</rt></ruby>、<ruby>野菜<rt>やさい</rt></ruby>が<ruby>高<rt>たか</rt></ruby>いですね。', lZ:'最近蔬菜有點貴呢。', 
+              tJ:'ブランド<ruby>品<rt>ひん</rt></ruby>は<ruby>高<rt>たか</rt></ruby>いですね。', tZ:'名牌商品有點貴呢。', 
+              eQ:'A：こちらの<ruby>時計<rt>とけい</rt></ruby>は100<ruby>万<rt>まん</rt></ruby><ruby>円<rt>えん</rt></ruby>です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(這支手錶100萬日圓。)</span><br>B：<span class="text-indigo-600 font-bold">(這個牌子的手錶有點貴呢。)</span>', eA:'このブランドの時計は高いですね。' },
+            { id:87, c:'購物消費', j:'<ruby>安<rt>やす</rt></ruby>いですね', p:'安いですね', z:'好便宜呢', 
+              lJ:'スーパーのお<ruby>弁当<rt>べんとう</rt></ruby>、<ruby>安<rt>やす</rt></ruby>いですね。', lZ:'超市的便當好便宜呢。', 
+              tJ:'免税だから<ruby>安<rt>やす</rt></ruby>いですね。', tZ:'因為免稅所以好便宜呢。', 
+              eQ:'A：ただいま<ruby>半額<rt>はんがく</rt></ruby>です！<br><span class="text-[0.95rem] text-gray-500 font-medium">(現在半價喔！)</span><br>B：<span class="text-indigo-600 font-bold">(因為是特賣，非常便宜呢。)</span>', eA:'セールだから、とても安いですね。' },
+            { id:88, c:'購物消費', j:'これください', p:'これください', z:'請給我這個', 
+              lJ:'このコーヒー、これください。', lZ:'這杯咖啡，請給我這個。', 
+              tJ:'ショーケースのケーキ、これください。', tZ:'展示櫃裡的蛋糕，請給我這個。', 
+              eQ:'A：ご<ruby>注文<rt>ちゅうもん</rt></ruby>はお<ruby>決<rt>き</rt></ruby>まりですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(您決定好點什麼了嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(菜單上的這個，請給我這個。)</span>', eA:'メニューのこれ、これください。' },
+            { id:89, c:'購物消費', j:'<ruby>免税<rt>めんぜい</rt></ruby>になりますか', p:'免税になりますか', z:'可以免稅嗎？', 
+              lJ:'これは<ruby>免税<rt>めんぜい</rt></ruby>になりますか。', lZ:'這個可以免稅嗎？', 
+              tJ:'<ruby>化粧品<rt>けしょうひん</rt></ruby>は<ruby>免税<rt>めんぜい</rt></ruby>になりますか。', tZ:'化妝品可以免稅嗎？', 
+              eQ:'A：お<ruby>買<rt>か</rt></ruby>い<ruby>上<rt>あ</rt></ruby>げありがとうございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(感謝您的購買。)</span><br>B：<span class="text-indigo-600 font-bold">(超過5000日圓，可以免稅嗎？)</span>', eA:'5000円以上ですが、免税になりますか？' },
+            { id:90, c:'購物消費', j:'<ruby>現金<rt>げんきん</rt></ruby>で<ruby>払<rt>はら</rt></ruby>えますか', p:'現金で払えますか', z:'可以用現金付款嗎？', 
+              lJ:'<ruby>家賃<rt>やちん</rt></ruby>は<ruby>現金<rt>げんきん</rt></ruby>で<ruby>払<rt>はら</rt></ruby>えますか。', lZ:'房租可以用現金付嗎？', 
+              tJ:'チケットは<ruby>現金<rt>げんきん</rt></ruby>で<ruby>払<rt>はら</rt></ruby>えますか。', tZ:'門票可以用現金付嗎？', 
+              eQ:'A：<ruby>機械<rt>きかい</rt></ruby>が<ruby>故障<rt>こしょう</rt></ruby>しています。<br><span class="text-[0.95rem] text-gray-500 font-medium">(刷卡機故障了。)</span><br>B：<span class="text-indigo-600 font-bold">(沒有信用卡，可以用現金付嗎？)</span>', eA:'クレジットカードがないので、現金で払えますか？' },
+            { id:91, c:'購物消費', j:'カードでお<ruby>願<rt>ねが</rt></ruby>いします', p:'カードをお願いします', z:'我要刷卡', 
+              lJ:'<ruby>支払<rt>しはら</rt></ruby>いはカードでお<ruby>願<rt>ねが</rt></ruby>いします。', lZ:'付款我要刷卡。', 
+              tJ:'クレジットカードでお<ruby>願<rt>ねが</rt></ruby>いします。', tZ:'我要刷信用卡。', 
+              eQ:'A：お<ruby>支払<rt>しはら</rt></ruby>い<ruby>方法<rt>ほうほう</rt></ruby>は？<br><span class="text-[0.95rem] text-gray-500 font-medium">(請問付款方式？)</span><br>B：<span class="text-indigo-600 font-bold">(付款我要刷卡。)</span>', eA:'支払いはカードでお願いします。' },
+            { id:92, c:'購物消費', j:'<ruby>袋<rt>ふくろ</rt></ruby>をください', p:'袋をください', z:'請給我袋子', 
+              lJ:'ゴミ<ruby>袋<rt>ふくろ</rt></ruby>をください。', lZ:'請給我垃圾袋。', 
+              tJ:'お<ruby>土産<rt>みやげ</rt></ruby><ruby>用<rt>よう</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby>をください。', tZ:'請給我裝伴手禮的袋子。', 
+              eQ:'A：そのままお<ruby>渡<rt>わた</rt></ruby>しでよろしいですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(直接給您可以嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(因為要送人，請給我袋子。)</span>', eA:'プレゼント用なので、袋をください。' },
+            { id:93, c:'餐廳飯店', j:'<ruby>予約<rt>よやく</rt></ruby>しています', p:'予約しています', z:'我有預約', 
+              lJ:'<ruby>美容院<rt>びよういん</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>しています。', lZ:'我有預約了美容院。', 
+              tJ:'７<ruby>時<rt>じ</rt></ruby>にレストランを<ruby>予約<rt>よやく</rt></ruby>しています。', tZ:'我有預約七點的餐廳。', 
+              eQ:'A：ご<ruby>来店<rt>らいてん</rt></ruby>ありがとうございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(歡迎光臨本店。)</span><br>B：<span class="text-indigo-600 font-bold">(我有預約7點2位。)</span>', eA:'7時に2名で予約しています。' },
+            { id:94, c:'餐廳飯店', j:'<ruby>水<rt>みず</rt></ruby>をください', p:'水をください', z:'請給我水', 
+              lJ:'<ruby>薬<rt>くすり</rt></ruby>を<ruby>飲<rt>の</rt></ruby>むので、<ruby>水<rt>みず</rt></ruby>をください。', lZ:'因為要吃藥，請給我水。', 
+              tJ:'<ruby>氷<rt>こおり</rt></ruby>なしの<ruby>水<rt>みず</rt></ruby>をください。', tZ:'請給我去冰的水。', 
+              eQ:'A：お<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>はいかがですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(需要飲料嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(請給我去冰的水。)</span>', eA:'氷なしのお水をください。' },
+            { id:95, c:'餐廳飯店', j:'お<ruby>会計<rt>かいけい</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします', p:'お会計お願いします', z:'麻煩結帳', 
+              lJ:'すみません、お<ruby>会計<rt>かいけい</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。', lZ:'不好意思，麻煩結帳。', 
+              tJ:'<ruby>別々<rt>べつべつ</rt></ruby>でお<ruby>会計<rt>かいけい</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。', tZ:'麻煩分開結帳。', 
+              eQ:'A：<ruby>食後<rt>しょくご</rt></ruby>のお<ruby>茶<rt>ちゃ</rt></ruby>です。<br><span class="text-[0.95rem] text-gray-500 font-medium">(這是飯後熱茶。)</span><br>B：<span class="text-indigo-600 font-bold">(多謝款待，麻煩結帳。)</span>', eA:'ごちそうさまでした、お会計お願いします。' },
+            { id:96, c:'餐廳飯店', j:'<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>りできますか', p:'持ち帰りできますか', z:'可以外帶嗎？', 
+              lJ:'このピザ、<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>りできますか。', lZ:'這個披薩可以外帶嗎？', 
+              tJ:'ケーキは<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>りできますか。', tZ:'蛋糕可以外帶嗎？', 
+              eQ:'A：お<ruby>下<rt>さ</rt></ruby>げしてもよろしいですか？<br><span class="text-[0.95rem] text-gray-500 font-medium">(可以幫您收盤子嗎？)</span><br>B：<span class="text-indigo-600 font-bold">(吃不完，可以外帶嗎？)</span>', eA:'食べきれないので、持ち帰りできますか？' },
+            { id:97, c:'餐廳飯店', j:'<ruby>温泉<rt>おんせん</rt></ruby>はありますか', p:'温泉はありますか', z:'有溫泉嗎？', 
+              lJ:'この<ruby>近<rt>ちか</rt></ruby>くに<ruby>温泉<rt>おんせん</rt></ruby>はありますか。', lZ:'這附近有溫泉嗎？', 
+              tJ:'ホテルに<ruby>露天<rt>ろてん</rt></ruby><ruby>温泉<rt>おんせん</rt></ruby>はありますか。', tZ:'飯店有露天溫泉嗎？', 
+              eQ:'A：フロントでございます。<br><span class="text-[0.95rem] text-gray-500 font-medium">(您好，櫃台。)</span><br>B：<span class="text-indigo-600 font-bold">(這家飯店有露天溫泉嗎？)</span>', eA:'このホテルに露天温泉はありますか？' },
+            { id:98, c:'餐廳飯店', j:'<ruby>鍵<rt>かぎ</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします', p:'鍵をお願いします', z:'請給我鑰匙', 
+              lJ:'<ruby>自転車<rt>じてんしゃ</rt></ruby>の<ruby>鍵<rt>かぎ</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。', lZ:'請給我腳踏車的鑰匙。', 
+              tJ:'３０２<ruby>号室<rt>ごうしつ</rt></ruby>の<ruby>鍵<rt>かぎ</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。', tZ:'請給我 302 號房的鑰匙。', 
+              eQ:'A：お<ruby>帰<rt>かえ</rt></ruby>りなさいませ。<br><span class="text-[0.95rem] text-gray-500 font-medium">(歡迎回來。)</span><br>B：<span class="text-indigo-600 font-bold">(我從外面回來了，請給我鑰匙。)</span>', eA:'外出から戻りました、鍵をお願いします。' },
+            { id:99, c:'緊急求助', j:'<ruby>助<rt>たす</rt></ruby>けてください', p:'助けてください', z:'請救救我 / 幫幫我', 
+              lJ:'<ruby>荷物<rt>にもつ</rt></ruby>が<ruby>重<rt>おも</rt></ruby>いので、<ruby>助<rt>たす</rt></ruby>けてください。', lZ:'行李太重了，請幫幫我。', 
+              tJ:'パスポートをなくしました、<ruby>助<rt>たす</rt></ruby>けてください。', tZ:'我弄丟護照了，請幫幫我。', 
+              eQ:'A：<ruby>大変<rt>たいへん</rt></ruby>だ！<ruby>泥棒<rt>どろぼう</rt></ruby>！<br><span class="text-[0.95rem] text-gray-500 font-medium">(不好了！有小偷！)</span><br>B：<span class="text-indigo-600 font-bold">(有小偷！誰來幫幫我！)</span>', eA:'泥棒です！誰か助けてください！' },
+            { id:100, c:'緊急求助', j:'<ruby>病院<rt>びょういん</rt></ruby>はどこですか', p:'病院はどこですか', z:'醫院在哪裡？', 
+              lJ:'<ruby>近<rt>ちか</rt></ruby>くの<ruby>病院<rt>びょういん</rt></ruby>はどこですか。', lZ:'附近的醫院在哪裡？', 
+              tJ:'<ruby>救急<rt>きゅうきゅう</rt></ruby><ruby>病院<rt>びょういん</rt></ruby>はどこですか。', tZ:'急診醫院在哪裡？', 
+              eQ:'A：<ruby>血<rt>ち</rt></ruby>が<ruby>出<rt>で</rt></ruby>ていますね。<br><span class="text-[0.95rem] text-gray-500 font-medium">(流血了呢。)</span><br>B：<span class="text-indigo-600 font-bold">(有人受傷了，醫院在哪裡？)</span>', eA:'けが人がいます、病院はどこですか？' }
+        ];
+
+        let currentPage = 1;
+        const totalPages = lessons.length;
+
+        const domAppWindow = document.getElementById('app-window');
+        const domProgress = document.getElementById('progress-bar');
+        const domIndicator = document.getElementById('page-indicator');
+        const domCategory = document.getElementById('category-badge');
+        const domJpText = document.getElementById('jp-text');
+        const domZhText = document.getElementById('zh-text');
+        
+        const domExLifeJp = document.getElementById('ex-life-jp');
+        const domExLifeZh = document.getElementById('ex-life-zh');
+        const domExTourJp = document.getElementById('ex-tour-jp');
+        const domExTourZh = document.getElementById('ex-tour-zh');
+
+        const domPrompt = document.getElementById('exercise-prompt');
+        const domInput = document.getElementById('exercise-input');
+        const domFeedback = document.getElementById('feedback-msg');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        function renderPage(pageId) {
+            domAppWindow.classList.remove('page-enter');
+            void domAppWindow.offsetWidth; 
+            domAppWindow.classList.add('page-enter');
+
+            const data = lessons[pageId - 1];
+            
+            domIndicator.innerText = `${data.id} / ${totalPages}`;
+            domProgress.style.width = `${(data.id / totalPages) * 100}%`;
+            
+            domCategory.innerText = data.c;
+            domJpText.innerHTML = data.j;
+            domZhText.innerText = data.z;
+
+            domExLifeJp.innerHTML = data.lJ;
+            domExLifeZh.innerText = data.lZ;
+            domExTourJp.innerHTML = data.tJ;
+            domExTourZh.innerText = data.tZ;
+
+            domInput.value = '';
+            domFeedback.classList.add('hidden');
+            domInput.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+            domPrompt.innerHTML = data.eQ;
+
+            btnPrev.disabled = (pageId === 1);
+            btnNext.disabled = (pageId === totalPages);
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPage(currentPage);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage(currentPage);
+            }
+        }
+
+        function checkAnswer() {
+            const data = lessons[currentPage - 1];
+            // 將全形半形轉換，避免因為空白或標點符號問題答錯
+            const userAnswer = domInput.value.trim().replace(/\s+/g, '').replace(/？/g, '?').replace(/。/g, '');
+            const correctAnswer = data.eA.replace(/\s+/g, '').replace(/？/g, '?').replace(/。/g, '');
+
+            domFeedback.classList.remove('hidden', 'text-green-600', 'text-red-500');
+            domInput.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+
+            if (userAnswer === '') {
+                domFeedback.innerText = '請輸入日文答案喔！';
+                domFeedback.classList.add('text-gray-500');
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                domFeedback.innerText = '✅ 答對了！非常標準！';
+                domFeedback.classList.add('text-green-600');
+                domInput.classList.add('border-green-500', 'bg-green-50');
+            } else {
+                domFeedback.innerText = '❌ 答錯囉，請再試試看！';
+                domFeedback.classList.add('text-red-500');
+                domInput.classList.add('border-red-500', 'bg-red-50');
+            }
+        }
+
+        function showHint() {
+            const data = lessons[currentPage - 1];
+            domInput.value = data.eA;
+            domInput.focus();
+            domFeedback.classList.remove('hidden', 'text-green-600', 'text-red-500');
+            domFeedback.classList.add('text-indigo-600');
+            domFeedback.innerText = '💡 提示已填寫，點擊送出吧！';
+            domInput.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+        }
+
+        domInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        window.onload = () => {
+            renderPage(currentPage);
+        };
+    </script>
+</body>
+</html>
